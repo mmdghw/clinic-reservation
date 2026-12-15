@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سامانه نوبت‌دهی آنلاین پزشکی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css">
+<style>
+
+:root{
+ --bg:#f4f6f8;--paper:#ffffff;--ink:#17243a;--muted:#758196;--line:#e6e9ee;
+ --navy:#172b46;--navy2:#213d5d;--gold:#b8955b;--gold-soft:#f5efe5;
+ --teal:#287d78;--red:#bd5555;--green:#258266;--amber:#a9782c;
+ --shadow:0 22px 65px rgba(24,43,68,.09);--shadow-sm:0 8px 26px rgba(24,43,68,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 12% 8%,#e8edf2 0,transparent 30%),radial-gradient(ellipse at 90% 95%,#eee7dc 0,transparent 28%),var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.9}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid transparent;border-radius:12px;padding:11px 19px;background:var(--navy);color:#fff;font-weight:700;letter-spacing:-.2px;transition:transform .2s,box-shadow .2s,background .2s}
+button:hover{background:var(--navy2);transform:translateY(-1px);box-shadow:0 8px 18px #172b4620}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.hidden{display:none!important}
+.container{width:min(1240px,calc(100% - 44px));margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:25px 0 20px}
+.brand{display:flex;align-items:center;gap:15px}
+.brand-mark{width:53px;height:53px;border-radius:17px;background:linear-gradient(145deg,#243e5d,#101f34);display:grid;place-items:center;color:#d9bd8e;font-size:27px;font-weight:400;box-shadow:0 10px 24px #172b4630;border:1px solid #ffffff30}
+.brand h1{font-size:18px;letter-spacing:-.5px;margin:0;color:var(--navy);font-weight:800}
+.brand p{font-size:11px;color:var(--muted);margin:1px 0 0;letter-spacing:.2px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card{background:rgba(255,255,255,.94);border:1px solid #e8ebef;border-radius:23px;padding:27px;box-shadow:var(--shadow-sm);margin:19px 0}
+.auth-wrap{min-height:calc(100vh - 130px);display:grid;place-items:center;padding:24px 0 55px}
+.auth-layout{width:min(100%,1000px);display:grid;grid-template-columns: .92fr 1.08fr;overflow:hidden;border-radius:28px;background:#fff;border:1px solid #e8ebef;box-shadow:0 28px 90px rgba(24,43,68,.13);min-height:570px}
+.auth-aside{position:relative;overflow:hidden;background:linear-gradient(150deg,#1b3452,#101f34 75%);color:#fff;padding:48px 40px;display:flex;flex-direction:column;justify-content:space-between}
+.auth-aside:before,.auth-aside:after{content:"";position:absolute;border:1px solid #c5a87935;border-radius:50%;width:360px;height:360px;left:-180px;top:-130px}
+.auth-aside:after{width:260px;height:260px;left:-125px;top:-80px}
+.aside-kicker{color:#d7bd91;font-size:11px;letter-spacing:2px;font-weight:bold}
+.auth-aside h2{font-size:30px;line-height:1.8;margin:18px 0 12px;max-width:390px}
+.auth-aside p{color:#c6d0dc;font-size:13px;max-width:370px}
+.aside-rule{width:54px;height:2px;background:var(--gold);margin:23px 0}
+.aside-foot{font-size:11px;color:#aab8c8;border-top:1px solid #ffffff20;padding-top:18px}
+.auth-main{padding:48px 48px 35px;display:flex;flex-direction:column;justify-content:center}
+.auth-main h2{font-size:25px;color:var(--navy);margin:0 0 4px;letter-spacing:-.6px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 25px}
+.auth-tabs{display:flex;gap:8px;padding:5px;background:#f2f4f6;border-radius:13px;margin:18px 0 23px}
+.auth-tabs button{flex:1;background:transparent;color:#7a8492;box-shadow:none;border:0;padding:9px}
+.auth-tabs button.active{background:#fff;color:var(--navy);box-shadow:0 3px 12px #172b4612}
+.field{margin:11px 0}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#35445a}
+.field input,.field select,.field textarea,input,select{width:100%;border:1px solid #dfe4ea;border-radius:11px;padding:11px 13px;background:#fff;color:var(--ink);outline:none;min-height:45px;transition:border .2s,box-shadow .2s}
+.field input:focus,.field select:focus,.field textarea:focus,input:focus,select:focus{border-color:#b8955b;box-shadow:0 0 0 3px #b8955b20}
+.field textarea{min-height:85px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.full{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.message{font-size:12px;margin:12px 0;min-height:21px}
+.message.error{color:var(--red)}.message.success{color:var(--green)}
+.creator{border-top:1px solid var(--line);margin-top:22px;padding-top:15px;color:var(--muted);font-size:11px;line-height:2}
+.creator a{color:#9a7744;text-decoration:none;font-weight:bold;direction:ltr;display:inline-block;font-size:12px}
+.primary-wide{width:100%;padding:13px 18px;margin-top:5px;background:linear-gradient(110deg,#1c3553,#294968);box-shadow:0 9px 22px #172b4622}
+.hero{position:relative;overflow:hidden;background:linear-gradient(112deg,#172b46,#254765 70%,#315f66);color:#fff;border-radius:24px;padding:30px 34px;margin:14px 0 24px;box-shadow:0 18px 40px #172b4624}
+.hero:after{content:"✚";position:absolute;left:45px;top:-45px;font-size:180px;color:#ffffff09;line-height:1}
+.hero h2{position:relative;z-index:1;margin:0 0 4px;font-size:23px}
+.hero p{position:relative;z-index:1;margin:0;color:#d9e2eb;font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:19px}
+.section-head h2,.card h2{font-size:17px;margin:0;color:var(--navy)}
+.section-head p{color:var(--muted);font-size:11px;margin:2px 0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.item{border:1px solid #e8ebef;background:#fcfcfb;border-radius:15px;padding:16px;margin:11px 0}
+.item p{margin:4px 0;font-size:12px}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.status{display:inline-block;border-radius:30px;padding:3px 10px;font-size:10px;font-weight:bold}
+.status-PENDING{background:#fbf2df;color:#8b6727}.status-CONFIRMED{background:#e2f2eb;color:#287357}.status-CANCELLED{background:#f8e7e5;color:#a34c49}.status-COMPLETED{background:#e8edf4;color:#425b79}
+.muted{color:var(--muted)}
+.table-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.table-tools input{max-width:340px}
+.divider{border:0;border-top:1px solid var(--line);margin:24px 0}
+.checkline{display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0}
+.checkline input{width:auto;min-height:0}
+.empty{padding:20px;color:var(--muted);text-align:center;background:#f7f8f9;border-radius:13px;font-size:12px}
+.small{font-size:11px;color:var(--muted)}
+.admin-section{margin-top:23px}.admin-section h3{font-size:15px;margin:0 0 11px;color:var(--navy)}
+.badge{display:inline-block;background:var(--gold-soft);color:#8c6b3d;border-radius:30px;padding:4px 11px;font-size:10px;font-weight:bold}
+.btn-secondary{background:#f0f2f4;color:#35465c;border-color:#e4e8ed}.btn-secondary:hover{background:#e6eaee}
+.btn-danger{background:#b95755}.btn-danger:hover{background:#9e4544}
+.btn-success{background:#287d68}.btn-success:hover{background:#216854}
+.btn-muted{background:#eef0f2;color:#566273}.btn-muted:hover{background:#e2e5e9}
+.footer{text-align:center;color:#9aa3ae;font-size:10px;padding:28px 0}
+.datepicker{position:relative}
+.datepicker-panel{position:absolute;z-index:50;top:calc(100% + 8px);right:0;width:min(340px,calc(100vw - 48px));padding:15px;background:#fff;border:1px solid #e4e8ed;border-radius:17px;box-shadow:0 18px 55px #172b4625}
+.dp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.dp-head strong{font-size:13px;color:var(--navy)}
+.dp-nav{width:34px;height:34px;padding:0;border-radius:10px;background:#f2f4f6;color:var(--navy);font-size:18px;box-shadow:none}
+.dp-nav:hover{background:var(--gold-soft);color:#85683e}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dp-week{font-size:10px;color:#9a8060;padding:6px 0;font-weight:bold}
+.dp-day{padding:7px 0;border-radius:9px;color:#34445a;font-size:11px;background:transparent;border:0;box-shadow:none;min-width:0}
+.dp-day:hover{background:#f4eee4;color:#74572e;transform:none;box-shadow:none}
+.dp-day.muted-day{color:#c5cad1;cursor:default}
+.dp-day.today{border:1px solid #b8955b;color:#8c6b3d}
+.dp-day.selected{background:var(--navy);color:#fff}
+.dp-day:disabled{opacity:.28;cursor:not-allowed}
+.dp-foot{font-size:10px;color:#8993a0;margin-top:10px;text-align:center}
+@media(max-width:850px){.auth-layout{grid-template-columns:1fr;max-width:520px}.auth-aside{display:none}.auth-main{padding:34px 30px}.auth-wrap{min-height:calc(100vh - 110px)}}
+@media(max-width:760px){.two-col,.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}.topbar{align-items:flex-start}.topbar .brand h1{font-size:14px}.hero{padding:23px}.container{width:min(100% - 22px,1240px)}.auth-main{padding:28px 22px}.auth-layout{border-radius:21px}}
+
+</style>
+</head>
+<body>
+<div class="container">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">+</div><div><h1>سامانه نوبت‌دهی آنلاین پزشکی</h1><p>مدیریت هوشمند نوبت‌های درمانی</p></div></div>
+ <div class="top-actions"><span id="welcome-user" class="small"></span><button id="logout-btn" class="btn-secondary hidden" type="button">خروج از حساب</button></div>
+</header>
+
+
+<main id="auth-page" class="auth-wrap">
+ <section class="auth-layout">
+  <aside class="auth-aside">
+   <div><div class="aside-kicker">MEDICAL CARE • APPOINTMENT SYSTEM</div><h2>سلامتی شما،<br>در اولویت ماست.</h2><div class="aside-rule"></div><p>با چند قدم ساده، پزشک موردنظر خود را انتخاب کنید و نوبت مراجعه‌تان را به‌صورت آنلاین ثبت کنید.</p></div>
+   <div class="aside-foot">سامانه نوبت‌دهی آنلاین پزشکی<br>تجربه‌ای ساده، منظم و مطمئن</div>
+  </aside>
+  <div class="auth-main">
+   <div class="badge" style="width:max-content;margin-bottom:14px">ورود به حساب کاربری</div>
+   <h2 id="auth-title">خوش آمدید</h2><p class="sub" id="auth-subtitle">برای ادامه، اطلاعات حساب کاربری خود را وارد کنید.</p>
+   <form id="login-form">
+    <div class="field"><label for="login-username">نام کاربری</label><input id="login-username" autocomplete="username" required placeholder="نام کاربری خود را وارد کنید"></div>
+    <div class="field"><label for="login-password">رمز عبور</label><input id="login-password" type="password" autocomplete="current-password" required placeholder="رمز عبور"></div>
+    <button class="primary-wide" type="submit">ورود به سامانه</button><p id="login-message" class="message"></p>
+    <p class="small" style="text-align:center">حساب کاربری ندارید؟ <a href="#" id="go-register" style="color:#987648;font-weight:bold;text-decoration:none">ثبت‌نام کنید</a></p>
+   </form>
+   <form id="register-form" class="hidden">
+    <div class="form-grid">
+     <div class="field"><label for="reg-first-name">نام</label><input id="reg-first-name" required autocomplete="given-name"></div>
+     <div class="field"><label for="reg-last-name">نام خانوادگی</label><input id="reg-last-name" required autocomplete="family-name"></div>
+     <div class="field"><label for="reg-username">نام کاربری</label><input id="reg-username" required autocomplete="username"></div>
+     <div class="field"><label for="reg-phone">شماره موبایل</label><input id="reg-phone" inputmode="numeric" pattern="09[0-9]{9}" maxlength="11" placeholder="09123456789"></div>
+     <div class="field full"><label for="reg-email">ایمیل</label><input id="reg-email" type="email" required autocomplete="email"></div>
+     <div class="field full"><label for="reg-password">رمز عبور</label><input id="reg-password" type="password" minlength="8" required autocomplete="new-password"><span class="small">حداقل ۸ کاراکتر؛ رمز باید شرایط امنیتی سامانه را داشته باشد.</span></div>
+    </div>
+    <button class="primary-wide" type="submit">ایجاد حساب کاربری</button><p id="register-message" class="message"></p>
+    <p class="small" style="text-align:center">قبلاً ثبت‌نام کرده‌اید؟ <a href="#" id="go-login" style="color:#987648;font-weight:bold;text-decoration:none">وارد شوید</a></p>
+   </form>
+   <div class="creator">توسعه و پشتیبانی سامانه<br>در صورت بروز مشکل فنی، از طریق ایمیل زیر با سازنده در ارتباط باشید:<br><a href="mailto:mmdghw@gmail.com">mmdghw@gmail.com</a></div>
+  </div>
+ </section>
+</main>
+
+
+<main id="app-page" class="hidden">
+ <section class="hero"><h2>به سامانه نوبت‌دهی خوش آمدید</h2><p>پزشک موردنظر را انتخاب کنید، زمان آزاد را ببینید و نوبت خود را ثبت کنید.</p></section>
+ <section class="card">
+  <div class="section-head"><div><h2>رزرو نوبت جدید</h2><p>پزشک، تاریخ شمسی و ساعت موردنظر را انتخاب کنید.</p></div><span class="badge">ویژه بیماران</span></div>
+  <form id="appointment-form">
+   <div class="form-grid">
+    <div class="field"><label for="doctor">پزشک</label><select id="doctor" required><option value="">در حال دریافت پزشکان...</option></select></div>
+    <div class="field"><label for="jalali-date">تاریخ (شمسی)</label><input id="jalali-date" placeholder="سال/ماه/روز" autocomplete="off" required><input type="hidden" id="date"><p id="gregorian-date-display" class="small">معادل میلادی پس از انتخاب تاریخ نمایش داده می‌شود.</p></div>
+    <div class="field full"><label for="time">ساعت مراجعه</label><select id="time" required><option value="">ابتدا پزشک و تاریخ را انتخاب کنید</option></select></div>
+   </div>
+   <div class="form-actions"><button type="submit">ثبت نوبت</button></div><p id="booking-message" class="message"></p>
+  </form>
+ </section>
+ <section class="card">
+  <div class="section-head"><div><h2>نوبت‌های من</h2><p>وضعیت و سوابق نوبت‌های ثبت‌شده</p></div><button type="button" id="load-appointments" class="btn-secondary">به‌روزرسانی</button></div>
+  <div id="appointments-list"><div class="empty">برای مشاهده نوبت‌ها، کمی صبر کنید.</div></div>
+ </section>
+
+ <section id="admin-panel" class="card hidden">
+  <div class="section-head"><div><h2>پنل مدیریت</h2><p>مدیریت نوبت‌ها، پزشکان، برنامه کاری و بیماران</p></div><span class="badge">مدیر سامانه</span></div>
+  <div class="admin-section"><h3>مدیریت نوبت‌ها</h3><button type="button" id="load-admin-appointments" class="btn-secondary">به‌روزرسانی نوبت‌ها</button><div id="admin-appointments-list"></div></div>
+  <hr class="divider">
+  <div class="admin-section">
+   <h3>مدیریت پزشکان</h3>
+   <form id="admin-doctor-form">
+    <div class="form-grid">
+     <div class="field"><label for="doctor-first-name">نام</label><input id="doctor-first-name" required></div>
+     <div class="field"><label for="doctor-last-name">نام خانوادگی</label><input id="doctor-last-name" required></div>
+     <div class="field"><label for="doctor-specialty">تخصص</label><input id="doctor-specialty" required></div>
+     <div class="field"><label for="doctor-phone">شماره تماس</label><input id="doctor-phone"></div>
+     <div class="field full"><label for="doctor-description">توضیحات</label><textarea id="doctor-description"></textarea></div>
+    </div>
+    <label class="checkline"><input type="checkbox" id="doctor-is-active" checked> پزشک فعال باشد</label>
+    <div class="form-actions"><button id="save-doctor-button" type="submit">ثبت پزشک</button><button id="cancel-doctor-edit" type="button" class="btn-muted hidden">انصراف از ویرایش</button></div>
+   </form><p id="admin-doctor-message" class="message"></p><button id="refresh-admin-doctors" type="button" class="btn-secondary">به‌روزرسانی فهرست پزشکان</button><div id="admin-doctors-list"></div>
+  </div>
+  <hr class="divider">
+  <div class="admin-section">
+   <h3>مدیریت برنامه کاری پزشکان</h3>
+   <form id="admin-schedule-form">
+    <div class="form-grid">
+     <div class="field"><label for="schedule-doctor">پزشک</label><select id="schedule-doctor" required><option value="">انتخاب پزشک</option></select></div>
+     <div class="field"><label for="schedule-weekday">روز هفته</label><select id="schedule-weekday" required><option value="">انتخاب روز</option><option value="0">دوشنبه</option><option value="1">سه‌شنبه</option><option value="2">چهارشنبه</option><option value="3">پنجشنبه</option><option value="4">جمعه</option><option value="5">شنبه</option><option value="6">یکشنبه</option></select></div>
+     <div class="field"><label for="schedule-start-time">ساعت شروع</label><input type="time" id="schedule-start-time" required></div>
+     <div class="field"><label for="schedule-end-time">ساعت پایان</label><input type="time" id="schedule-end-time" required></div>
+     <div class="field"><label for="schedule-capacity">ظرفیت هر ساعت</label><input type="number" id="schedule-capacity" min="1" step="1" value="1" required></div>
+    </div>
+    <label class="checkline"><input type="checkbox" id="schedule-is-active" checked> برنامه کاری فعال باشد</label>
+    <div class="form-actions"><button id="save-schedule-button" type="submit">ثبت برنامه کاری</button><button id="cancel-schedule-edit" type="button" class="btn-muted hidden">انصراف از ویرایش</button></div>
+   </form><p id="admin-schedule-message" class="message"></p><button id="refresh-admin-schedules" type="button" class="btn-secondary">به‌روزرسانی برنامه‌ها</button><div id="admin-schedules-list"></div>
+  </div>
+  <hr class="divider">
+  <div class="admin-section">
+   <h3>مدیریت بیماران</h3><p class="small">جست‌وجو، مشاهده سوابق و فعال یا غیرفعال‌سازی حساب بیماران. حساب‌های مدیر در این فهرست نمایش داده نمی‌شوند.</p>
+   <div class="table-tools"><input id="patient-search" placeholder="جست‌وجو بر اساس نام، نام کاربری یا موبایل"><button type="button" id="search-patients">جست‌وجو</button><button type="button" id="refresh-patients" class="btn-secondary">نمایش همه</button></div>
+   <div id="admin-patients-list"></div><div id="patient-detail"></div>
+  </div>
+ </section>
+</main>
+<footer class="footer">سامانه نوبت‌دهی آنلاین پزشکی</footer>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const API = {
+ login:'/api/accounts/login/', register:'/api/accounts/register/', profile:'/api/accounts/profile/',
+ doctors:'/api/doctors/', adminDoctors:'/api/doctors/admin/doctors/', adminSchedules:'/api/doctors/admin/schedules/',
+ appointments:'/api/appointments/', myAppointments:'/api/appointments/my/', allAppointments:'/api/appointments/all/',
+ patients:'/api/accounts/admin/patients/'
+};
+let doctors=[], currentUser=null, editingDoctorId=null, editingScheduleId=null;
+const statusNames={PENDING:'در انتظار تأیید',CONFIRMED:'تأیید شده',CANCELLED:'لغو شده',COMPLETED:'انجام شده'};
+function token(){return localStorage.getItem('access_token')}
+function headers(json=true){const h={};if(json)h['Content-Type']='application/json';if(token())h.Authorization=`Bearer ${token()}`;return h}
+async function request(url,options={}){const response=await fetch(url,{...options,headers:{...headers(options.body!==undefined),...(options.headers||{})}});let data={};if(response.status!==204){const raw=await response.text();try{data=raw?JSON.parse(raw):{}}catch{data={detail:raw}}}if(!response.ok){let msg=data.detail||data.error||data.message;if(!msg&&typeof data==='object')msg=Object.values(data).flat().find(x=>typeof x==='string');throw new Error(msg||`خطا در ارتباط با سرور (${response.status})`)}return data}
+function message(id,text,type=''){const el=$(id);if(!el)return;el.textContent=text;el.className='message '+type}
+function showAuth(mode='login'){ $('auth-page').classList.remove('hidden');$('app-page').classList.add('hidden');$('logout-btn').classList.add('hidden');$('welcome-user').textContent='';const login=mode==='login';$('login-form').classList.toggle('hidden',!login);$('register-form').classList.toggle('hidden',login);$('auth-title').textContent=login?'خوش آمدید':'ایجاد حساب کاربری';$('auth-subtitle').textContent=login?'برای ادامه، اطلاعات حساب کاربری خود را وارد کنید.':'برای ساخت حساب بیمار، اطلاعات زیر را تکمیل کنید.'}
+function showApp(){ $('auth-page').classList.add('hidden');$('app-page').classList.remove('hidden');$('logout-btn').classList.remove('hidden');$('welcome-user').textContent=currentUser?`خوش آمدید، ${currentUser.first_name||currentUser.username}`:''}
+$('go-login').addEventListener('click',e=>{e.preventDefault();showAuth('login')});$('go-register').addEventListener('click',e=>{e.preventDefault();showAuth('register')});
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();message('login-message','در حال ورود...');try{const data=await request(API.login,{method:'POST',body:JSON.stringify({username:$('login-username').value.trim(),password:$('login-password').value})});localStorage.setItem('access_token',data.access);if(data.refresh)localStorage.setItem('refresh_token',data.refresh);await enterApp()}catch(err){message('login-message',err.message,'error')}});
+$('register-form').addEventListener('submit',async e=>{e.preventDefault();message('register-message','در حال ایجاد حساب...');const phone=$('reg-phone').value.trim();if(phone&&!/^09\d{9}$/.test(phone)){message('register-message','شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد.','error');return}const payload={first_name:$('reg-first-name').value.trim(),last_name:$('reg-last-name').value.trim(),username:$('reg-username').value.trim(),email:$('reg-email').value.trim(),phone,password:$('reg-password').value};try{await request(API.register,{method:'POST',body:JSON.stringify(payload)});$('register-form').reset();showAuth('login');message('login-message','ثبت‌نام با موفقیت انجام شد؛ اکنون با نام کاربری و رمز عبور وارد شوید.','success');$('login-username').value=payload.username}catch(err){message('register-message',err.message,'error')}});
+$('logout-btn').addEventListener('click',logout);
+function logout(){localStorage.removeItem('access_token');localStorage.removeItem('refresh_token');currentUser=null;$('admin-panel').classList.add('hidden');showAuth('login')}
+async function enterApp(){try{currentUser=await request(API.profile,{method:'GET'});showApp();await loadDoctors();await loadMyAppointments();if(currentUser.role==='ADMIN'){$('admin-panel').classList.remove('hidden');await Promise.all([loadAdminAppointments(),loadAdminDoctors(),loadAdminSchedules(),loadPatients()])}else{$('admin-panel').classList.add('hidden')}}catch(err){logout();message('login-message',`ورود انجام نشد: ${err.message}`,'error')}}
+async function loadDoctors(){const data=await request(API.doctors,{method:'GET'});doctors=Array.isArray(data)?data:(data.results||[]);populateDoctorSelects()}
+function populateDoctorSelects(){const fill=(id,placeholder)=>{const select=$(id),old=select.value;select.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=placeholder;select.appendChild(first);doctors.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=`${d.first_name} ${d.last_name} - ${d.specialty}`;select.appendChild(o)});if(old)select.value=old};fill('doctor','انتخاب پزشک');fill('schedule-doctor','انتخاب پزشک')}
+async function loadSlots(){const doctor=$('doctor').value,date=$('date').value,select=$('time');select.innerHTML='<option value="">در حال دریافت ساعت‌ها...</option>';if(!doctor||!date){select.innerHTML='<option value="">ابتدا پزشک و تاریخ را انتخاب کنید</option>';return}try{const data=await request(`/api/appointments/available-slots/?doctor=${encodeURIComponent(doctor)}&date=${encodeURIComponent(date)}`,{method:'GET'});select.innerHTML='<option value="">انتخاب ساعت</option>';(data.available_slots||[]).forEach(s=>{const o=document.createElement('option');o.value=s.start_time;o.textContent=`${s.start_time} تا ${s.end_time}`;select.appendChild(o)});if(!data.available_slots?.length)select.innerHTML='<option value="">ساعت آزادی وجود ندارد</option>'}catch(e){select.innerHTML='<option value="">خطا در دریافت ساعت‌ها</option>';message('booking-message',e.message,'error')}}
+$('doctor').addEventListener('change',loadSlots);
+
+// تقویم شمسی مستقل از CDN؛ تاریخ انتخابی به فرمت میلادی برای API ذخیره می‌شود.
+const faMonths=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const faWeek=['ش','ی','د','س','چ','پ','ج'];
+const faFmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
+function pParts(date){const o={};faFmt.formatToParts(date).forEach(x=>{if(x.type==='year')o.y=Number(x.value);if(x.type==='month')o.m=Number(x.value);if(x.type==='day')o.d=Number(x.value)});return o}
+function pad2(n){return String(n).padStart(2,'0')}
+function isoDate(d){return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`}
+function findJalaliMonthStart(jy,jm){const from=new Date(jy+621,0,1);for(let i=0;i<430;i++){const d=new Date(from);d.setDate(from.getDate()+i);const p=pParts(d);if(p.y===jy&&p.m===jm&&p.d===1)return d}return null}
+function jalaliToday(){return pParts(new Date())}
+let dpYear=jalaliToday().y,dpMonth=jalaliToday().m,dpOpen=false;
+const dateInput=$('jalali-date');
+dateInput.setAttribute('readonly','readonly');
+dateInput.setAttribute('inputmode','none');
+const dpPanel=document.createElement('div');dpPanel.className='datepicker-panel hidden';dpPanel.setAttribute('role','dialog');dpPanel.setAttribute('aria-label','تقویم شمسی');
+dateInput.parentElement.classList.add('datepicker');dateInput.parentElement.appendChild(dpPanel);
+function renderJalaliCalendar(){
+ const first=findJalaliMonthStart(dpYear,dpMonth);if(!first)return;
+ const nextMonth=dpMonth===12?findJalaliMonthStart(dpYear+1,1):findJalaliMonthStart(dpYear,dpMonth+1);
+ const days=Math.round((nextMonth-first)/86400000);
+ const offset=(first.getDay()+1)%7;
+ const today=isoDate(new Date()),selected=$('date').value;
+ let html=`<div class="dp-head"><button type="button" class="dp-nav" id="dp-prev" aria-label="ماه قبل">‹</button><strong>${faMonths[dpMonth-1]} ${dpYear}</strong><button type="button" class="dp-nav" id="dp-next" aria-label="ماه بعد">›</button></div><div class="dp-grid">`;
+ faWeek.forEach(x=>html+=`<span class="dp-week">${x}</span>`);
+ for(let i=0;i<offset;i++)html+='<span></span>';
+ for(let day=1;day<=days;day++){
+  const gd=new Date(first);gd.setDate(first.getDate()+day-1);const iso=isoDate(gd),disabled=iso<today;
+  html+=`<button type="button" class="dp-day${iso===today?' today':''}${iso===selected?' selected':''}" data-iso="${iso}" ${disabled?'disabled':''}>${day}</button>`;
+ }
+ html+='</div><div class="dp-foot">روزهای گذشته قابل انتخاب نیستند</div>';dpPanel.innerHTML=html;
+ $('dp-prev').addEventListener('click',()=>{if(dpMonth===1){dpMonth=12;dpYear--}else dpMonth--;renderJalaliCalendar()});
+ $('dp-next').addEventListener('click',()=>{if(dpMonth===12){dpMonth=1;dpYear++}else dpMonth++;renderJalaliCalendar()});
+ dpPanel.querySelectorAll('[data-iso]').forEach(btn=>btn.addEventListener('click',()=>{const iso=btn.dataset.iso;const p=pParts(new Date(iso+'T12:00:00'));dateInput.value=`${p.y}/${pad2(p.m)}/${pad2(p.d)}`;$('date').value=iso;$('gregorian-date-display').textContent='معادل میلادی: '+iso;dpOpen=false;dpPanel.classList.add('hidden');loadSlots()}));
+}
+function openDatepicker(){dpOpen=!dpOpen;dpPanel.classList.toggle('hidden',!dpOpen);if(dpOpen)renderJalaliCalendar()}
+dateInput.addEventListener('click',openDatepicker);
+dateInput.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDatepicker()}if(e.key==='Escape'){dpOpen=false;dpPanel.classList.add('hidden')}});
+document.addEventListener('click',e=>{if(dpOpen&&!dateInput.parentElement.contains(e.target)){dpOpen=false;dpPanel.classList.add('hidden')}});
+
+$('appointment-form').addEventListener('submit',async e=>{e.preventDefault();if(!token()){message('booking-message','ابتدا وارد حساب شوید.','error');return}try{await request(API.appointments,{method:'POST',body:JSON.stringify({doctor:$('doctor').value,date:$('date').value,start_time:$('time').value})});message('booking-message','نوبت با موفقیت ثبت شد.','success');await Promise.all([loadSlots(),loadMyAppointments()])}catch(err){message('booking-message',err.message,'error')}});
+function addStatus(parent,status){const s=document.createElement('span');s.className=`status status-${status}`;s.textContent=statusNames[status]||status;parent.appendChild(s)}
+function doctorName(id){const d=doctors.find(x=>String(x.id)===String(id));return d?`${d.first_name} ${d.last_name}`:`پزشک ${id}`}
+function jalali(date){try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(date+'T12:00:00'))}catch{return date}}
+function makeItem(parent){const el=document.createElement('article');el.className='item';parent.appendChild(el);return el}
+async function loadMyAppointments(){const box=$('appointments-list');box.innerHTML='';try{const data=await request(API.myAppointments,{method:'GET'});if(!data.length){box.innerHTML='<div class="empty">هنوز نوبتی ثبت نکرده‌اید.</div>';return}data.forEach(a=>{const item=makeItem(box),p=document.createElement('p');p.textContent=`نوبت ${a.id} | ${doctorName(a.doctor)} | ${jalali(a.date)} | ساعت ${a.start_time}`;item.appendChild(p);addStatus(item,a.status);if(['PENDING','CONFIRMED'].includes(a.status)){const b=document.createElement('button');b.className='btn-danger';b.textContent='لغو نوبت';b.type='button';b.addEventListener('click',()=>cancelAppointment(a.id));item.appendChild(b)}})}catch(e){box.textContent=e.message}}
+async function cancelAppointment(id){if(!confirm('از لغو این نوبت مطمئن هستید؟'))return;try{await request(`${API.appointments}${id}/cancel/`,{method:'PATCH',body:JSON.stringify({})});await Promise.all([loadMyAppointments(),loadSlots()])}catch(e){alert(e.message)}}
+$('load-appointments').addEventListener('click',loadMyAppointments);
+async function loadAdminAppointments(){const box=$('admin-appointments-list');box.innerHTML='';try{const data=await request(API.allAppointments,{method:'GET'});if(!data.length){box.innerHTML='<div class="empty">نوبتی ثبت نشده است.</div>';return}data.forEach(a=>{const item=makeItem(box),p=document.createElement('p');p.textContent=`نوبت ${a.id} | کاربر: ${a.user} | ${doctorName(a.doctor)} | ${a.date} | ${a.start_time}`;item.appendChild(p);addStatus(item,a.status);if(a.status==='PENDING'){const b=document.createElement('button');b.className='btn-success';b.textContent='تأیید نوبت';b.onclick=()=>changeStatus(a.id,'CONFIRMED');item.appendChild(b)}if(['PENDING','CONFIRMED'].includes(a.status)){const b=document.createElement('button');b.className='btn-danger';b.textContent='لغو نوبت';b.onclick=()=>changeStatus(a.id,'CANCELLED');item.appendChild(b)}})}catch(e){box.textContent=e.message}}
+async function changeStatus(id,status){if(!confirm('وضعیت این نوبت تغییر کند؟'))return;try{await request(`${API.appointments}${id}/status/`,{method:'PATCH',body:JSON.stringify({status})});await loadAdminAppointments()}catch(e){alert(e.message)}}
+$('load-admin-appointments').addEventListener('click',loadAdminAppointments);
+
+function resetDoctorForm(){$('admin-doctor-form').reset();$('doctor-is-active').checked=true;editingDoctorId=null;$('save-doctor-button').textContent='ثبت پزشک';$('cancel-doctor-edit').classList.add('hidden');message('admin-doctor-message','')}
+async function loadAdminDoctors(){const box=$('admin-doctors-list');box.innerHTML='';try{const data=await request(API.adminDoctors,{method:'GET'}),list=Array.isArray(data)?data:(data.results||[]);if(!list.length){box.innerHTML='<div class="empty">پزشکی ثبت نشده است.</div>';return}list.forEach(d=>{const item=makeItem(box),p=document.createElement('p');p.textContent=`${d.first_name} ${d.last_name} | ${d.specialty} | ${d.phone||'بدون شماره'}`;item.appendChild(p);const desc=document.createElement('p');desc.textContent=d.description||'توضیحاتی ثبت نشده است';item.appendChild(desc);const active=document.createElement('p');active.textContent=d.is_active?'وضعیت: فعال':'وضعیت: غیرفعال';item.appendChild(active);const actions=document.createElement('div');actions.className='item-actions';const edit=document.createElement('button');edit.className='btn-secondary';edit.textContent='ویرایش';edit.onclick=()=>{editingDoctorId=d.id;$('doctor-first-name').value=d.first_name;$('doctor-last-name').value=d.last_name;$('doctor-specialty').value=d.specialty;$('doctor-phone').value=d.phone||'';$('doctor-description').value=d.description||'';$('doctor-is-active').checked=d.is_active;$('save-doctor-button').textContent='ذخیره تغییرات';$('cancel-doctor-edit').classList.remove('hidden');$('admin-doctor-form').scrollIntoView({behavior:'smooth'})};actions.appendChild(edit);const toggle=document.createElement('button');toggle.className=d.is_active?'btn-danger':'btn-success';toggle.textContent=d.is_active?'غیرفعال‌سازی':'فعال‌سازی';toggle.onclick=()=>toggleDoctor(d);actions.appendChild(toggle);const del=document.createElement('button');del.className='btn-danger';del.textContent='حذف';del.onclick=()=>deleteDoctor(d.id);actions.appendChild(del);item.appendChild(actions)})}catch(e){box.textContent=e.message}}
+$('admin-doctor-form').addEventListener('submit',async e=>{e.preventDefault();const payload={first_name:$('doctor-first-name').value.trim(),last_name:$('doctor-last-name').value.trim(),specialty:$('doctor-specialty').value.trim(),phone:$('doctor-phone').value.trim(),description:$('doctor-description').value.trim(),is_active:$('doctor-is-active').checked};try{await request(editingDoctorId?`${API.adminDoctors}${editingDoctorId}/`:API.adminDoctors,{method:editingDoctorId?'PATCH':'POST',body:JSON.stringify(payload)});resetDoctorForm();await loadDoctors();await loadAdminDoctors();await loadAdminSchedules()}catch(e){message('admin-doctor-message',e.message,'error')}});
+$('cancel-doctor-edit').addEventListener('click',resetDoctorForm);$('refresh-admin-doctors').addEventListener('click',loadAdminDoctors);
+async function toggleDoctor(d){try{await request(`${API.adminDoctors}${d.id}/`,{method:'PATCH',body:JSON.stringify({is_active:!d.is_active})});await loadDoctors();await loadAdminDoctors()}catch(e){alert(e.message)}}
+async function deleteDoctor(id){if(!confirm('حذف این پزشک؟ در صورت داشتن سابقه نوبت ممکن است حذف مجاز نباشد.'))return;try{await request(`${API.adminDoctors}${id}/`,{method:'DELETE'});await loadDoctors();await loadAdminDoctors();await loadAdminSchedules()}catch(e){alert(e.message)}}
+
+function resetScheduleForm(){$('admin-schedule-form').reset();$('schedule-capacity').value=1;$('schedule-is-active').checked=true;editingScheduleId=null;$('save-schedule-button').textContent='ثبت برنامه کاری';$('cancel-schedule-edit').classList.add('hidden');message('admin-schedule-message','')}
+async function loadAdminSchedules(){const box=$('admin-schedules-list');box.innerHTML='';try{const data=await request(API.adminSchedules,{method:'GET'}),list=Array.isArray(data)?data:(data.results||[]);if(!list.length){box.innerHTML='<div class="empty">برنامه کاری ثبت نشده است.</div>';return}list.forEach(s=>{const item=makeItem(box),p=document.createElement('p');p.textContent=`${doctorName(s.doctor)} | ${s.weekday_name} | ${s.start_time} تا ${s.end_time} | ظرفیت: ${s.capacity??1}`;item.appendChild(p);const a=document.createElement('p');a.textContent=s.is_active?'فعال':'غیرفعال';item.appendChild(a);const actions=document.createElement('div');actions.className='item-actions';const edit=document.createElement('button');edit.className='btn-secondary';edit.textContent='ویرایش';edit.onclick=()=>{editingScheduleId=s.id;$('schedule-doctor').value=s.doctor;$('schedule-weekday').value=s.weekday;$('schedule-start-time').value=s.start_time.slice(0,5);$('schedule-end-time').value=s.end_time.slice(0,5);$('schedule-capacity').value=s.capacity??1;$('schedule-is-active').checked=s.is_active;$('save-schedule-button').textContent='ذخیره تغییرات';$('cancel-schedule-edit').classList.remove('hidden')};actions.appendChild(edit);const del=document.createElement('button');del.className='btn-danger';del.textContent='حذف';del.onclick=()=>deleteSchedule(s.id);actions.appendChild(del);item.appendChild(actions)})}catch(e){box.textContent=e.message}}
+$('admin-schedule-form').addEventListener('submit',async e=>{e.preventDefault();const start=$('schedule-start-time').value,end=$('schedule-end-time').value,capacity=Number($('schedule-capacity').value);if(start>=end||!Number.isInteger(capacity)||capacity<1){message('admin-schedule-message','ساعت پایان باید بعد از شروع و ظرفیت باید عدد صحیح حداقل ۱ باشد.','error');return}const payload={doctor:$('schedule-doctor').value,weekday:Number($('schedule-weekday').value),start_time:start,end_time:end,capacity,is_active:$('schedule-is-active').checked};try{await request(editingScheduleId?`${API.adminSchedules}${editingScheduleId}/`:API.adminSchedules,{method:editingScheduleId?'PATCH':'POST',body:JSON.stringify(payload)});resetScheduleForm();await loadAdminSchedules()}catch(e){message('admin-schedule-message',e.message,'error')}});
+$('cancel-schedule-edit').addEventListener('click',resetScheduleForm);$('refresh-admin-schedules').addEventListener('click',loadAdminSchedules);
+async function deleteSchedule(id){if(!confirm('این برنامه کاری حذف شود؟'))return;try{await request(`${API.adminSchedules}${id}/`,{method:'DELETE'});await loadAdminSchedules()}catch(e){alert(e.message)}}
+
+async function loadPatients(search=''){const box=$('admin-patients-list');box.innerHTML='<div class="empty">در حال دریافت فهرست بیماران...</div>';try{const url=API.patients+(search?`?search=${encodeURIComponent(search)}`:'');const data=await request(url,{method:'GET'}),list=Array.isArray(data)?data:(data.results||[]);box.innerHTML='';if(!list.length){box.innerHTML='<div class="empty">بیماری پیدا نشد.</div>';return}list.forEach(p=>{const item=makeItem(box),name=document.createElement('p');name.textContent=`${p.first_name||''} ${p.last_name||''} | نام کاربری: ${p.username}`;item.appendChild(name);const details=document.createElement('p');details.textContent=`ایمیل: ${p.email||'ثبت نشده'} | موبایل: ${p.phone||'ثبت نشده'} | ثبت‌نام: ${new Date(p.date_joined).toLocaleDateString('fa-IR')}`;item.appendChild(details);const state=document.createElement('p');state.textContent=p.is_active?'حساب فعال':'حساب غیرفعال';item.appendChild(state);const actions=document.createElement('div');actions.className='item-actions';const view=document.createElement('button');view.className='btn-secondary';view.textContent='مشاهده جزئیات و سوابق';view.onclick=()=>loadPatientDetail(p.id);actions.appendChild(view);const toggle=document.createElement('button');toggle.className=p.is_active?'btn-danger':'btn-success';toggle.textContent=p.is_active?'غیرفعال‌سازی حساب':'فعال‌سازی حساب';toggle.onclick=()=>togglePatient(p);actions.appendChild(toggle);item.appendChild(actions)})}catch(e){box.textContent=e.message}}
+async function loadPatientDetail(id){const box=$('patient-detail');box.innerHTML='<div class="empty">در حال دریافت جزئیات...</div>';try{const p=await request(`${API.patients}${id}/`,{method:'GET'});box.innerHTML='';const item=makeItem(box);const h=document.createElement('h4');h.textContent=`پرونده بیمار: ${p.first_name||''} ${p.last_name||''}`;item.appendChild(h);const info=document.createElement('p');info.textContent=`نام کاربری: ${p.username} | ایمیل: ${p.email||'ثبت نشده'} | موبایل: ${p.phone||'ثبت نشده'}`;item.appendChild(info);const title=document.createElement('strong');title.textContent='سوابق نوبت‌ها';item.appendChild(title);if(!p.appointments?.length){const empty=document.createElement('p');empty.className='small';empty.textContent='سابقه نوبتی وجود ندارد.';item.appendChild(empty)}else p.appointments.forEach(a=>{const row=document.createElement('p');row.textContent=`نوبت ${a.id} | ${a.doctor_name} | ${jalali(a.date)} | ${a.start_time} | ${statusNames[a.status]||a.status}`;item.appendChild(row)})}catch(e){box.textContent=e.message}}
+async function togglePatient(p){if(!confirm(p.is_active?'حساب این بیمار غیرفعال شود؟':'حساب این بیمار فعال شود؟'))return;try{await request(`${API.patients}${p.id}/activation/`,{method:'PATCH',body:JSON.stringify({is_active:!p.is_active})});await loadPatients($('patient-search').value.trim())}catch(e){alert(e.message)}}
+$('search-patients').addEventListener('click',()=>loadPatients($('patient-search').value.trim()));$('refresh-patients').addEventListener('click',()=>{$('patient-search').value='';loadPatients()});$('patient-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadPatients(e.target.value.trim())}});
+(async function init(){if(token()){await enterApp()}else{showAuth('login');await loadDoctors().catch(()=>{})}})();
+</script>
+</body>
+</html>
