@@ -1,356 +1,232 @@
-\# Online Medical Clinic Reservation System
+# Online Medical Clinic Reservation System
 
+A backend application for managing online medical appointments, doctor schedules, booking capacity, and automated email reminders.
 
+Built with **Python, Django, Django REST Framework, and PostgreSQL**.
 
-A Django REST Framework project for managing online medical appointments, doctor schedules, booking capacity, and automated email notifications.
+## Features
 
+- JWT authentication and token refresh
+- Separate user and administrator roles
+- User registration and profile management
+- Doctor management and scheduling
+- Online appointment booking and cancellation
+- Appointment status management:
+  - Pending
+  - Confirmed
+  - Cancelled
+  - Completed
+- Available appointment time-slot API
+- Appointment capacity management
+- Protection against duplicate bookings and concurrent booking conflicts
+- Automated email reminders
+- Persian language and timezone support
+- Swagger and ReDoc API documentation
+- Automated backend test suite
 
+## Tech Stack
 
-\## Features
+| Technology | Purpose |
+|---|---|
+| Python | Programming language |
+| Django | Backend framework |
+| Django REST Framework | REST API |
+| PostgreSQL | Database |
+| Simple JWT | Authentication |
+| drf-spectacular | API documentation |
 
-
-
-\- JWT-based authentication and authorization
-
-\- Separate user and admin roles
-
-\- Doctor management and scheduling
-
-\- Online appointment booking and cancellation
-
-\- Appointment status management:
-
-&#x20; - Pending
-
-&#x20; - Confirmed
-
-&#x20; - Cancelled
-
-&#x20; - Completed
-
-\- Prevention of duplicate bookings and race conditions
-
-\- Appointment capacity management
-
-\- Available time-slot API
-
-\- Automated email notifications
-
-\- Daily appointment reminder command
-
-\- PostgreSQL database support
-
-\- Persian (Jalali) date display
-
-\- API documentation with Swagger and ReDoc
-
-\- Automated tests
-
-
-
-\## Tech Stack
-
-
-
-\- Python
-
-\- Django
-
-\- Django REST Framework
-
-\- PostgreSQL
-
-\- Simple JWT
-
-\- drf-spectacular
-
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
-clinic\_reservation/
-
+clinic-reservation/
 ├── accounts/
-
 ├── appointments/
-
+│   └── management/
+│       └── commands/
 ├── config/
-
 ├── doctors/
-
 ├── notifications/
-
 ├── static/
-
 ├── templates/
-
 ├── .env.example
-
 ├── .gitignore
-
 ├── manage.py
-
 ├── requirements.txt
-
+├── run_reminders.bat
 └── schema.yml
-
 ```
 
+## Installation
 
-
-\## Installation
-
-
-
-\### 1. Clone the repository
-
-
+### 1. Clone the repository
 
 ```bash
-
-git clone <REPOSITORY\_URL>
-
-cd clinic\_reservation
-
+git clone https://github.com/mmdghw/clinic-reservation.git
+cd clinic-reservation
 ```
 
-
-
-\### 2. Create and activate a virtual environment
-
-
+### 2. Create a virtual environment
 
 Windows:
 
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+```
 
+### 3. Install dependencies
 
 ```powershell
-
-python -m venv .venv
-
-.venv\\Scripts\\activate
-
-```
-
-
-
-\### 3. Install dependencies
-
-
-
-```bash
-
 pip install -r requirements.txt
-
 ```
 
+### 4. Configure environment variables
 
+The application reads environment variables directly from the operating system.
 
-\### 4. Configure environment variables
+For local development, configure them in PowerShell:
 
-
-
-Create a `.env` file or configure the following environment variables in your operating system:
-
-
-
-```env
-
-DJANGO\_SECRET\_KEY=your-secret-key
-
-DB\_PASSWORD=your-database-password
-
-GMAIL\_APP\_PASSWORD=your-gmail-app-password
-
+```powershell
+$env:DJANGO_SECRET_KEY="your-secret-key"
+$env:DB_PASSWORD="your-database-password"
+$env:GMAIL_APP_PASSWORD="your-gmail-app-password"
+$env:DEBUG="True"
 ```
 
+Do not use real credentials in source code or commit them to GitHub.
 
-
-Never commit real credentials or secret keys to GitHub.
-
-
-
-\### 5. Configure PostgreSQL
-
-
+### 5. Configure PostgreSQL
 
 Create a PostgreSQL database named:
 
-
-
 ```text
-
-clinic\_reservation
-
+clinic_reservation
 ```
 
+The default database configuration uses:
 
+- Database: `clinic_reservation`
+- User: `postgres`
+- Host: `localhost`
+- Port: `5432`
 
-Configure the database connection in `config/settings.py` using your environment variables.
+You can override these values using environment variables.
 
+### 6. Apply database migrations
 
-
-\### 6. Apply migrations
-
-
-
-```bash
-
+```powershell
 python manage.py migrate
-
 ```
 
+### 7. Create an administrator account
 
-
-\### 7. Create an admin user
-
-
-
-```bash
-
+```powershell
 python manage.py createsuperuser
-
 ```
 
+### 8. Run the development server
 
-
-\### 8. Run the development server
-
-
-
-```bash
-
+```powershell
 python manage.py runserver
-
 ```
 
-
-
-The application will be available at:
-
-
-
-```text
+Application URL:
 
 http://127.0.0.1:8000/
 
-```
-
-
-
-\## API Documentation
-
-
+## API Documentation
 
 After starting the server:
 
+| Documentation | URL |
+|---|---|
+| Swagger UI | `/api/docs/` |
+| ReDoc | `/api/redoc/` |
+| OpenAPI Schema | `/api/schema/` |
 
+## Main API Endpoints
 
-\- Swagger UI: `/api/docs/`
-
-\- ReDoc: `/api/redoc/`
-
-\- OpenAPI Schema: `/api/schema/`
-
-
-
-\## Main API Endpoints
-
-
+### Accounts
 
 | Method | Endpoint | Description |
-
 |---|---|---|
+| POST | `/api/accounts/register/` | Register a new user |
+| POST | `/api/accounts/login/` | User login |
+| POST | `/api/accounts/token/refresh/` | Refresh JWT token |
+| GET | `/api/accounts/profile/` | Retrieve user profile |
 
-| POST | `/api/accounts/register/` | Register a user |
+### Doctors
 
-| POST | `/api/accounts/login/` | Obtain JWT tokens |
-
-| POST | `/api/accounts/token/refresh/` | Refresh access token |
-
-| GET | `/api/accounts/profile/` | User profile |
-
+| Method | Endpoint | Description |
+|---|---|---|
 | GET | `/api/doctors/` | List active doctors |
+| GET | `/api/doctors/{id}/schedules/` | Retrieve doctor schedules |
 
-| GET | `/api/doctors/{id}/schedules/` | Doctor schedules |
+### Appointments
 
-| POST | `/api/appointments/` | Create appointment |
-
-| GET | `/api/appointments/my/` | User appointments |
-
-| POST | `/api/appointments/{id}/cancel/` | Cancel appointment |
-
-| GET | `/api/appointments/available-slots/` | Available time slots |
-
-| GET | `/api/appointments/all/` | Admin appointment list |
-
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/appointments/` | Create an appointment |
+| GET | `/api/appointments/my/` | Retrieve user's appointments |
+| POST | `/api/appointments/{id}/cancel/` | Cancel an appointment |
+| GET | `/api/appointments/available-slots/` | Retrieve available time slots |
+| GET | `/api/appointments/all/` | Administrator appointment list |
 | PATCH | `/api/appointments/{id}/status/` | Update appointment status |
 
-
-
-\## Automated Tests
-
-
+## Automated Tests
 
 Run the test suite:
 
-
-
-```bash
-
+```powershell
 python manage.py test
-
 ```
 
+The latest recorded test run completed successfully with **42 passing tests**.
 
+The tests cover:
 
-The project currently includes 31 automated tests covering models, APIs, permissions, appointment ownership, and race-condition handling.
+- Models and serializers
+- API functionality
+- Authentication and permissions
+- Appointment ownership
+- Booking capacity
+- Concurrent booking and race-condition handling
 
+## Email Reminders
 
+The project includes a management command for sending appointment reminders:
 
-\## Email Reminders
-
-
-
-The project includes a Django management command for sending appointment reminders:
-
-
-
-```bash
-
-python manage.py send\_appointment\_reminders
-
+```powershell
+python manage.py send_reminders
 ```
 
+On Windows, `run_reminders.bat` can be used with Windows Task Scheduler to automate reminder execution.
 
+Email configuration requires Gmail SMTP settings and an application password.
 
-On Windows, `run\_reminders.bat` can be scheduled using Windows Task Scheduler.
+## Security
 
+- Keep `DEBUG=False` in production.
+- Use a strong and private Django secret key.
+- Never commit `.env` files or real credentials.
+- Keep database backups and personal data out of the repository.
+- Configure `ALLOWED_HOSTS` for the deployment environment.
+- Use HTTPS in production.
 
+## Project Status
 
-\## Security Notes
+The backend implementation and automated tests are completed.
 
+The frontend is planned as a separate development stage.
 
+## Author
 
-\- Keep `DEBUG=False` in production.
+**Mohammad**
 
-\- Use a strong, private Django secret key.
+GitHub: https://github.com/mmdghw
 
-\- Never commit `.env` files, database backups, or personal data.
+Project: https://github.com/mmdghw/clinic-reservation
 
-\- Configure `ALLOWED\_HOSTS` for your deployment environment.
+---
 
-\- Use HTTPS in production.
-
-
-
-\## License
-
-
-
-This project is available for educational and portfolio purposes. A formal license can be added before public distribution.
-
+*This project was developed for educational and portfolio purposes. No formal open-source license has been specified.*
